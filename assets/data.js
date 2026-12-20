@@ -158,7 +158,10 @@ window.COCKPIT = {
         { id: "sonderwochen", title: "Sonderwochen", intro: "Programme und Organisation der Sonderwochen.", match: "Sonderwoche|Studienwoche",
           links: ["Wochenprogramme", "Anmeldung Angebote", "Budget und Spesen", "Notfallblatt"] },
         // TUB hat eine eigene Seite (Geflecht aus dem Projekt «TUB Dashboard»)
-        { id: "tub", title: "TUB", href: "tub.html" }
+        { id: "tub", title: "TUB", href: "tub.html" },
+        { id: "portfolio", title: "Portfolio", match: "Portfolio",
+          intro: "Das Portfolio sammelt fachunabhängige Kompetenzen und besondere Ereignisse, ähnlich wie Achievements. Eine eigene App zum Zusammenstellen ist für später vorgesehen.",
+          links: ["Konzept Portfolio", "Übersicht der Kompetenzen", "Beispiel-Portfolio", "Vorlagen"] }
       ],
       linkGroups: [
         { title: "Ablage SharePoint", links: ["Jahresplanung", "Konferenzprotokolle", "Maturaarbeit: Leitfaden und Formulare", "Prüfungspläne", "Reglemente"] },
