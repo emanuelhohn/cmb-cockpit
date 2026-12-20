@@ -104,8 +104,10 @@
       '<a href="' + cfg.page + '"' + (page === deptId ? ' class="active" aria-current="page"' : "") + ">Übersicht</a>" +
       '<a href="kalender.html?abt=' + deptId + '"' + (page === "kalender" ? ' class="active" aria-current="page"' : "") + ">Detailkalender</a>" +
       topics.map(function (t) {
-        return '<a href="thema.html?abt=' + deptId + "&t=" + t.id + '"' +
-          (page === "thema" && topicId === t.id ? ' class="active" aria-current="page"' : "") + ">" + esc(t.title) + "</a>";
+        // href = eigene Seite statt der allgemeinen Themenseite
+        var on = t.href ? page === t.id : page === "thema" && topicId === t.id;
+        return '<a href="' + (t.href ? esc(t.href) : "thema.html?abt=" + deptId + "&t=" + t.id) + '"' +
+          (on ? ' class="active" aria-current="page"' : "") + ">" + esc(t.title) + "</a>";
       }).join("") + "</nav>";
   }
 
@@ -113,13 +115,14 @@
   function chrome() {
     var page = document.body.dataset.page;
     var q = new URLSearchParams(location.search);
-    var deptId = D.depts[page] ? page : (page === "thema" || page === "kalender") && D.depts[q.get("abt")] ? q.get("abt") : null;
+    var fixAbt = document.body.dataset.abt; // Seiten mit fester Abteilung, z.B. tub.html
+    var deptId = D.depts[page] ? page : D.depts[fixAbt] ? fixAbt : (page === "thema" || page === "kalender") && D.depts[q.get("abt")] ? q.get("abt") : null;
     var items = [["index.html", "Start", "start"]]
       .concat(D.lanes.map(function (l) { return [l.page, l.short, l.id]; }));
     var nav = items.map(function (i) {
       return '<a href="' + i[0] + '"' + (page === i[2] || deptId === i[2] ? ' class="active"' + (page === i[2] ? ' aria-current="page"' : "") : "") + ">" + i[1] + "</a>";
     }).join("") +
-      '<a href="' + esc(D.schulnetzUrl) + '" rel="noopener">Schulnetz ↗</a>' +
+      '<a href="' + esc(D.schulnetzUrl) + '" target="_blank" rel="noopener">Schulnetz ↗</a>' +
       '<a class="right' + (page === "pflege" ? " active" : "") + '" href="pflege.html">Termine pflegen</a>';
     var head = document.createElement("div");
     head.innerHTML =

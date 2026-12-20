@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TUB – GYM-Cockpit (Entwurf)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=18">
+<style>
+/* Ansicht aus dem Projekt «TUB Dashboard» (v3.html), ohne Erfassung. Daten stehen unten in dieser Datei. */
+:root{
+  --papier:#F4F7F5; --tinte:#16291F; --leise:#51645A; --linie:#C9D5CE;
+  --hecke:#2B5A46; --latte:#FCFDFB; --quer:#CBE0D6; --eigen:#F2D26B; --wahl:#FFE58A;
+  --s1:#E79AC3; --s2:#BF4A8C; --s3:#8A1F60; --s4:#45092F;
+  --spalte:minmax(60px,1fr); --label:216px;
+}
+*{box-sizing:border-box}
+.tubseite,#pop{color:var(--tinte);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.tubseite{background:var(--papier)}
+/* Regeln des Cockpits zurücksetzen, die hier nicht gelten sollen */
+#buehne{padding:0;max-width:none;margin:0}
+.tubseite h2,.tubseite h3,#pop h2{text-transform:none;letter-spacing:normal}
+.tubseite .seg button{font-weight:400;border-radius:0}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1B6FD0;outline-offset:2px}
+.seite{max-width:1760px;margin:auto;padding:24px 28px 48px}
+.tubseite h1{font-size:30px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--leise);max-width:120ch}
+.hinweis{display:inline-block;margin:12px 0 0;padding:5px 10px;background:var(--eigen);border-radius:4px;font-size:14px}
+
+.leiste{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:22px 0 14px}
+.feld{display:grid;gap:4px;font-size:13px;color:var(--leise)}
+.feld select{height:40px;padding:0 10px;border:1px solid #7D9187;border-radius:6px;background:#fff;color:var(--tinte);font-size:15px;max-width:270px}
+.seg{display:flex;border:1px solid #7D9187;border-radius:6px;overflow:hidden;background:#fff}
+.seg button{height:38px;padding:0 13px;border:0;background:none;font-size:15px;cursor:pointer;color:var(--tinte)}
+.seg button+button{border-left:1px solid var(--linie)}
+.seg button:hover{background:#E6EFEA}
+.seg button[aria-pressed=true]{background:var(--hecke);color:#fff}
+.seg button:focus-visible{outline-offset:-3px}
+#reset{height:40px;border:0;background:none;text-decoration:underline;cursor:pointer;padding:0 4px;font-size:15px}
+[hidden]{display:none!important}
+
+.unter{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:14px;color:var(--leise);margin-bottom:10px}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.legende span{display:flex;align-items:center;gap:6px}
+
+/* Zaun */
+.hecke{background:var(--hecke);border-radius:10px;overflow-x:auto;padding:16px 16px 0 0}
+.zaun{display:grid;min-width:max-content;position:relative}
+.ecke{position:sticky;left:0;z-index:6;background:var(--hecke)}
+.bereich{color:#fff;font-size:13px;font-weight:600;text-align:center;align-self:end;padding:0 4px 8px;line-height:1.25}
+.kopf{position:relative;border:0;background:none;padding:0;cursor:pointer;display:flex}
+.kopf i{flex:1;margin:0 8px;background:var(--latte);clip-path:polygon(50% 0,100% 22px,100% 100%,0 100%,0 22px);display:flex;align-items:center;justify-content:center;padding:28px 2px 8px;font-style:normal;font-weight:600;font-size:15px}
+.fach .kopf i{writing-mode:vertical-rl;transform:rotate(180deg);clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),50% 100%,0 calc(100% - 22px));padding:8px 2px 28px;height:158px;flex:1;justify-content:flex-start}
+.kopf:hover i,.kopf[aria-pressed=true] i{background:#FFF3C4}
+.kopf:focus-visible{outline-color:#fff;outline-offset:-2px}
+.rand{position:sticky;left:0;z-index:5;border:0;padding:8px 0;background:var(--hecke);cursor:pointer;text-align:left;display:flex}
+.rand b{flex:1;background:var(--quer);display:flex;flex-direction:column;justify-content:center;padding:4px 10px 4px 14px;font-weight:600;font-size:14.5px;line-height:1.2;border-radius:0}
+.rand:hover b,.rand[aria-pressed=true] b{background:#FFF3C4}
+.rand:focus-visible{outline-color:#fff;outline-offset:-3px}
+.rand .kurz{display:none}
+.eigen b,.eigen .quer{background:var(--eigen)}
+.k{position:relative;border:0;padding:0;background:none;min-height:68px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+button.k{cursor:pointer}
+.latte,.quer{position:absolute}
+.latte{left:8px;right:8px;top:0;bottom:0;background:var(--latte)}
+.quer{left:0;right:0;top:8px;bottom:8px;background:var(--quer)}
+.vorne{z-index:1}
+.latte.vorne{box-shadow:3px 0 4px -1px #10291d73,-3px 0 4px -1px #10291d73}
+.quer.vorne{box-shadow:0 3px 4px -1px #10291d73,0 -2px 4px -2px #10291d59}
+.schluss .latte{bottom:-16px}
+.fuss{height:24px}
+.slots{position:relative;z-index:2;display:grid;grid-template-columns:19px 19px;gap:5px}
+.slots.einzeln{grid-template-columns:30px}
+.s{height:19px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.einzeln .s{height:30px;font-size:16px}
+.s0::before{content:"";width:4px;height:4px;border-radius:50%;background:#8FA59A}
+.s1{background:var(--s1);color:#3C0B2A;--c:var(--s1)}
+.s2{background:var(--s2);color:#fff;--c:var(--s2)}
+.s3{background:var(--s3);color:#fff;--c:var(--s3)}
+.s4{background:var(--s4);color:#fff;--c:var(--s4)}
+.mehr{box-shadow:1.5px -1.5px 0 #fff,3.5px -3.5px 0 var(--c)}
+.legende .mehr{margin-right:3px}
+button.k:hover .slots,button.k.an .slots{outline:2px solid var(--tinte);outline-offset:3px;border-radius:4px}
+.k.verbunden .slots{outline:3px solid #1B6FD0;outline-offset:3px;border-radius:4px}
+button.k:focus-visible{outline-color:#1B6FD0;outline-offset:-3px;z-index:3}
+.blass{opacity:.28}
+.rand.blass{opacity:1}.rand.blass b{opacity:.28}
+
+/* Zeitansicht */
+.zeit .k{align-items:flex-start;padding:16px 13px;min-height:76px}
+.zeit .kopf{cursor:default}
+.zeit .kopf i{padding-top:26px}
+.zeit .kopf:hover i{background:var(--latte)}
+.karten{position:relative;z-index:2;display:grid;gap:5px;width:100%}
+.karte{hyphens:auto;min-width:0;border:1px solid #9DB3A8;background:#fff;border-radius:5px;text-align:left;padding:7px 10px;font-size:15px;font-weight:600;line-height:1.25;cursor:pointer}
+.karte:hover{border-color:var(--tinte)}
+.karte em{display:block;font-style:normal;font-weight:400;color:var(--leise);font-size:13px;margin-top:2px}
+.karte.verbunden{outline:3px solid #1B6FD0}
+
+/* Liste */
+.tabelle{overflow-x:auto;background:#fff;border:1px solid var(--linie);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-top:1px solid var(--linie)}
+thead th{border-top:0;font-size:13px;color:var(--leise);font-weight:600}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+td p{margin:2px 0 0;color:var(--leise);font-size:14px;max-width:60ch}
+.legende .s{width:14px;height:14px;flex:none}
+.leer{padding:36px;text-align:center;color:var(--leise)}
+
+
+/* Auswahl an der Kreuzung */
+#pop{position:absolute;z-index:20;width:min(340px,calc(100vw - 24px));max-height:380px;overflow:auto;background:#fff;border-radius:8px;box-shadow:0 10px 34px #0c20164d,0 0 0 1px #16291f2e;padding:12px}
+#pop.vorschau{pointer-events:none}
+#pop h2{font-size:14px;font-weight:600;color:var(--leise);margin:0 4px 8px;line-height:1.3}
+#pop p{margin:4px}
+.wahl{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;width:100%;border:0;background:none;text-align:left;padding:8px 6px;border-radius:6px;cursor:pointer;font-size:16px;font-weight:600;line-height:1.25}
+.wahl+.wahl{margin-top:2px}
+.wahl:hover,.wahl:focus-visible{background:#FFF3C4}
+.wahl .s{height:30px;font-size:15px}
+.wahl em{display:block;font-style:normal;font-weight:400;font-size:14px;color:var(--leise);margin-top:2px}
+
+/* Projekt neben dem Zaun */
+.flaeche.offen{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,30vw,480px);gap:20px;align-items:start}
+#detail{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:10px;border:1px solid var(--linie);padding:24px 26px 26px}
+#detail h2{font-size:29px;line-height:1.15;letter-spacing:-.01em;margin:0 40px 8px 0;text-wrap:balance;hyphens:auto}
+#detail h2:focus{outline:0}
+#detail h3{font-size:14px;font-weight:600;color:var(--leise);margin:22px 0 8px}
+#detail .wann{font-size:17px;margin:0;color:var(--leise);display:flex;gap:10px;align-items:center}
+#detail .wann .s{height:auto;padding:6px 11px;font-size:17px;border-radius:5px;flex:none}
+#detail .text{font-size:19px;line-height:1.45;margin:16px 0 0}
+#detail .zu{position:absolute;right:14px;top:16px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;border-radius:6px}
+#detail .zu:hover{background:#E6EFEA}
+.latten{display:grid;gap:6px;justify-items:start}
+.latten span{background:var(--wahl);font-size:18px;font-weight:600;padding:8px 30px 8px 14px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.balken{display:grid;gap:5px}
+.balken span{background:var(--quer);font-size:16px;padding:7px 14px}
+.balken .eigen{background:var(--eigen)}
+.blaettern{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--linie);margin-top:24px;padding-top:16px;font-size:15px;color:var(--leise)}
+.blaettern button{height:42px;padding:0 15px;border:1px solid #7D9187;border-radius:6px;background:#fff;color:var(--tinte);cursor:pointer}
+.blaettern button:hover{background:#E6EFEA}
+
+/* Gewähltes Projekt: beteiligte Latten und Balken bleiben hell, der Rest tritt zurück */
+.mitwahl .kopf.dabei i,.mitwahl .k .latte.dabei{background:var(--wahl)}
+.mitwahl .matt{opacity:.2}
+.mitwahl .kopf.matt{opacity:.4}
+.mitwahl .rand.matt{opacity:1}.mitwahl .rand.matt b{opacity:.4}
+.mitwahl .k .matt{z-index:-1;box-shadow:none}
+.mitwahl .k .slots{opacity:.22}
+.mitwahl .s0::before{content:none}
+.karte.gewaehlt{background:var(--wahl);border-color:var(--tinte);box-shadow:0 0 0 1px var(--tinte)}
+
+@media (min-width:1101px){
+  .offen .hecke{--label:64px;--spalte:minmax(48px,1fr)}
+  .offen .rand .lang{display:none}.offen .rand .kurz{display:inline}.offen .rand b{padding:4px 8px}
+  .offen .fach{min-width:calc(64px + var(--n)*48px)}.offen .fach .latte{left:4px;right:4px}.offen .fach .kopf i{margin:0 4px}
+}
+@media (max-width:1100px){
+  .flaeche.offen{display:block;padding-bottom:58vh}
+  #detail{position:fixed;z-index:15;left:0;right:0;bottom:0;top:auto;max-height:56vh;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #0c201659;padding:20px 20px 24px}
+  #detail h2{font-size:25px}#detail .text{font-size:18px}
+  .latten{display:flex;flex-wrap:wrap}
+}
+@media (max-width:760px){
+  :root{--label:64px;--spalte:60px}
+  .seite{padding:18px 14px 40px} h1{font-size:25px}
+  .rand .lang{display:none}.rand .kurz{display:inline}
+  .rand b{padding:4px 8px}
+  .feld select{max-width:100%}
+}
+@media print{
+  .leiste,#pop,#detail,footer,.top,.nav,.subnav{display:none!important} .seite{max-width:none;padding:0}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body data-page="tub" data-abt="gym">
+<div class="tubseite">
+<div class="seite">
+  <header>
+    <h1>TUB-Geflecht</h1>
+    <p class="lead">Wer macht wann was zu welchem TUB? Die Fächer sind die Latten, die transversalen Unterrichtsbereiche die Querbalken. An jeder Kreuzung steht, in welchem Schuljahr (GYM 1–4) etwas passiert. Kreuzung anklicken, Projekt wählen, und das Geflecht zeigt, wer zusammenarbeitet.</p>
+    <p class="hinweis" id="hinweis" hidden>Entwurf: Alle Einträge sind erfundene Beispiele.</p>
+  </header>
+
+  <div class="leiste">
+    <div class="feld" role="group" aria-label="Ansicht">Ansicht<div class="seg" id="f-ansicht"></div></div>
+    <label class="feld">Fach<select id="f-fach"></select></label>
+    <div class="feld" role="group" aria-label="Schuljahr">Schuljahr<div class="seg" id="f-jahr"></div></div>
+    <label class="feld">TUB<select id="f-tub"></select></label>
+    <button id="reset" hidden>Filter zurücksetzen</button>
+  </div>
+
+  <div class="unter">
+    <div id="stand" aria-live="polite"></div>
+    <div class="legende"><span><i class="s s1"></i>GYM 1</span><span><i class="s s2"></i>GYM 2</span><span><i class="s s3"></i>GYM 3</span><span><i class="s s4"></i>GYM 4</span><span id="leg-mehr"><i class="s s2 mehr"></i>mehrere Projekte</span><span id="leg-leer"><i class="s s0"></i>nichts eingetragen</span></div>
+  </div>
+  <div class="flaeche"><main id="buehne"></main><aside id="detail" aria-label="Projekt" hidden></aside></div>
+</div>
+</div>
+<div id="pop" role="dialog" aria-label="Details" hidden></div>
+
+<script src="assets/data.js?v=18"></script>
+<script src="assets/app.js?v=18"></script>
+<script>
+/*
+  DATEN FÜR DAS TUB-DASHBOARD
+  Alle Einträge sind erfundene Beispiele. Zum Ändern nur diese Datei bearbeiten.
+
+  Ein Eintrag:
+    titel    kurzer Name
+    faecher  Kürzel aus der Fächerliste, mehrere = gemeinsames Vorhaben
+    tubs     Kürzel aus der TUB-Liste
+    jahr     1 bis 4 (GYM 1 bis GYM 4)
+    sem      1 oder 2
+    stufe    1 = Aufbau, 2 = Anwendung, 3 = Vertiefung
+    gefaess  z. B. Unterricht, Projekt, Thementag, Intensivwoche, Workshop
+    text     ein bis zwei Sätze
+*/
+window.TUB_DATEN = {
+  beispieldaten: true, // auf false setzen, sobald echte Einträge drin sind
+
+  faecher: [
+    { id: "D",   name: "Deutsch",              bereich: "Sprachen" },
+    { id: "F",   name: "Französisch",          bereich: "Sprachen" },
+    { id: "E",   name: "Englisch",             bereich: "Sprachen" },
+    { id: "M",   name: "Mathematik",           bereich: "Mathematik / Informatik" },
+    { id: "IN",  name: "Informatik",           bereich: "Mathematik / Informatik" },
+    { id: "BIO", name: "Biologie",             bereich: "Naturwissenschaften" },
+    { id: "CH",  name: "Chemie",               bereich: "Naturwissenschaften" },
+    { id: "PH",  name: "Physik",               bereich: "Naturwissenschaften" },
+    { id: "GG",  name: "Geografie",            bereich: "Geistes- / Sozialwissenschaften" },
+    { id: "GS",  name: "Geschichte",           bereich: "Geistes- / Sozialwissenschaften" },
+    { id: "WR",  name: "Wirtschaft & Recht",   bereich: "Geistes- / Sozialwissenschaften" },
+    { id: "PHI", name: "Philosophie",          bereich: "Geistes- / Sozialwissenschaften" },
+    { id: "BG",  name: "Bildn. Gestalten",     bereich: "Kunst / Sport" },
+    { id: "MU",  name: "Musik",                bereich: "Kunst / Sport" },
+    { id: "SP",  name: "Sport",                bereich: "Kunst / Sport" }
+  ],
+
+  tubs: [
+    { id: "ÜFK", name: "Überfachliche Kompetenzen" },
+    { id: "BFK", name: "Basale fachliche Kompetenzen" },
+    { id: "WP",  name: "Wissenschaftspropädeutik" },
+    { id: "DIG", name: "Digitalität" },
+    { id: "ID",  name: "Interdisziplinarität" },
+    { id: "BNE", name: "Bildung für Nachhaltige Entwicklung" },
+    { id: "PB",  name: "Politische Bildung" },
+    { id: "MK",  name: "Making", eigen: true }
+  ],
+
+  eintraege: [
+    // GYM 1
+    { titel: "Lernjournal führen", faecher: ["D"], tubs: ["ÜFK"], jahr: 1, sem: 1, stufe: 1, gefaess: "Unterricht", text: "Die Klasse plant und reflektiert das eigene Lernen über ein Semester hinweg schriftlich." },
+    { titel: "Schreibwerkstatt Textkohärenz", faecher: ["D"], tubs: ["BFK"], jahr: 1, sem: 1, stufe: 1, gefaess: "Workshop", text: "Standortbestimmung und gezieltes Training von Aufbau, Satzbau und Rechtschreibung." },
+    { titel: "Mathe-Fundament", faecher: ["M"], tubs: ["BFK", "ÜFK"], jahr: 1, sem: 1, stufe: 1, gefaess: "Unterricht", text: "Terme, Gleichungen und Prozente sichern, mit Selbsttests und Lernpartnerschaften." },
+    { titel: "Nachhaltigkeit: Grundbegriffe", faecher: ["GG"], tubs: ["BNE"], jahr: 1, sem: 1, stufe: 1, gefaess: "Unterricht", text: "Frühe Einführung in nachhaltige Entwicklung, auf die alle anderen Fächer später zurückgreifen." },
+    { titel: "Daten und digitale Identität", faecher: ["IN"], tubs: ["DIG"], jahr: 1, sem: 1, stufe: 1, gefaess: "Unterricht", text: "Welche Spuren hinterlasse ich, und wer kann sie lesen? Einstieg in Daten und Privatsphäre." },
+    { titel: "Teamrollen im Spiel", faecher: ["SP"], tubs: ["ÜFK"], jahr: 1, sem: 1, stufe: 1, gefaess: "Unterricht", text: "Kooperationsspiele mit wechselnden Rollen und kurzer Auswertung im Team." },
+    { titel: "Einführung in den Makerspace", faecher: ["BG", "IN"], tubs: ["MK", "DIG"], jahr: 1, sem: 2, stufe: 1, gefaess: "Workshop", text: "Sicherheit, Werkzeuge, erster Lasercut: Alle bauen ein eigenes Namensschild." },
+    { titel: "Beobachten, messen, protokollieren", faecher: ["BIO", "CH"], tubs: ["WP"], jahr: 1, sem: 2, stufe: 1, gefaess: "Unterricht", text: "Gemeinsame Protokollvorlage beider Fächer, vom ersten Versuch an." },
+    { titel: "Quellen lesen, Quellen prüfen", faecher: ["GS"], tubs: ["WP", "PB"], jahr: 1, sem: 2, stufe: 1, gefaess: "Unterricht", text: "Quellenkritik an historischen und aktuellen politischen Texten." },
+    { titel: "Online-Vertrag per Klick", faecher: ["WR"], tubs: ["DIG"], jahr: 1, sem: 2, stufe: 1, gefaess: "Unterricht", text: "AGB, Abo-Fallen und das fehlende allgemeine Widerrufsrecht in der Schweiz." },
+    { titel: "Klassenrat auf Französisch", faecher: ["F"], tubs: ["ÜFK", "PB"], jahr: 1, sem: 2, stufe: 1, gefaess: "Unterricht", text: "Anliegen einbringen, verhandeln und abstimmen in der Zweitsprache." },
+    { titel: "Klangobjekte bauen", faecher: ["MU", "PH"], tubs: ["MK", "ID"], jahr: 1, sem: 2, stufe: 1, gefaess: "Thementag", text: "Einfache Instrumente bauen und ihre Schwingungen untersuchen." },
+
+    // GYM 2
+    { titel: "Fact-checking the news", faecher: ["E"], tubs: ["DIG", "PB"], jahr: 2, sem: 1, stufe: 2, gefaess: "Unterricht", text: "Englischsprachige Meldungen prüfen: Absender, Belege, Bildherkunft." },
+    { titel: "Sachtexte verdichten", faecher: ["D"], tubs: ["BFK", "WP"], jahr: 2, sem: 1, stufe: 2, gefaess: "Unterricht", text: "Zusammenfassen, zitieren und paraphrasieren an Texten aus anderen Fächern." },
+    { titel: "Diagramme, die täuschen", faecher: ["M"], tubs: ["BFK", "PB"], jahr: 2, sem: 1, stufe: 2, gefaess: "Unterricht", text: "Grafiken aus Abstimmungskämpfen nachrechnen und korrekt neu zeichnen." },
+    { titel: "Geschäftsmodell einer Gratis-App", faecher: ["WR"], tubs: ["DIG", "ÜFK"], jahr: 2, sem: 1, stufe: 2, gefaess: "Unterricht", text: "Wer zahlt, womit? Plattform, Netzwerkeffekt und Daten als Ertragsquelle." },
+    { titel: "Gewässer vor der Haustür", faecher: ["BIO", "CH", "GG"], tubs: ["BNE", "ID", "WP"], jahr: 2, sem: 1, stufe: 2, gefaess: "Projekt", text: "Wasserproben nehmen, Arten bestimmen, Nutzungskonflikte am Flussufer kartieren." },
+    { titel: "Sensoren bauen und auslesen", faecher: ["PH", "IN"], tubs: ["MK", "DIG", "ID"], jahr: 2, sem: 2, stufe: 2, gefaess: "Projekt", text: "Mikrocontroller messen CO₂ und Temperatur im Schulhaus." },
+    { titel: "Demokratie: wer darf mitreden?", faecher: ["GS"], tubs: ["PB"], jahr: 2, sem: 2, stufe: 1, gefaess: "Unterricht", text: "Vom Zensuswahlrecht zum Frauenstimmrecht, mit Blick auf heutige Ausschlüsse." },
+    { titel: "Plakat mit Haltung", faecher: ["BG"], tubs: ["PB"], jahr: 2, sem: 2, stufe: 2, gefaess: "Unterricht", text: "Politische Bildsprache analysieren und ein eigenes Plakat gestalten." },
+    { titel: "Argumentieren lernen", faecher: ["PHI"], tubs: ["ÜFK", "WP"], jahr: 2, sem: 2, stufe: 1, gefaess: "Unterricht", text: "Argumente rekonstruieren, Fehlschlüsse erkennen, fair widersprechen." },
+    { titel: "Podcast francophone", faecher: ["F"], tubs: ["DIG"], jahr: 2, sem: 2, stufe: 2, gefaess: "Unterricht", text: "Kurze Podcast-Folge über eine Region der Frankophonie planen und schneiden." },
+    { titel: "Trainingsplan mit eigenen Daten", faecher: ["SP", "M"], tubs: ["WP", "ID"], jahr: 2, sem: 2, stufe: 2, gefaess: "Unterricht", text: "Puls und Leistung über sechs Wochen messen und statistisch auswerten." },
+    { titel: "Reparaturcafé", faecher: ["PH", "WR"], tubs: ["MK", "BNE"], jahr: 2, sem: 2, stufe: 2, gefaess: "Thementag", text: "Defekte Geräte reparieren und über geplante Obsoleszenz sprechen." },
+
+    // GYM 3
+    { titel: "Unsere Region 2040", faecher: ["GG", "WR", "GS", "D"], tubs: ["ID", "BNE", "PB", "ÜFK"], jahr: 3, sem: 1, stufe: 3, gefaess: "Intensivwoche", text: "Gruppen entwickeln ein begründetes Zukunftsszenario und verteidigen es in einer öffentlichen Debatte." },
+    { titel: "Dynamische Preise am Skilift", faecher: ["WR", "M"], tubs: ["DIG", "ID"], jahr: 3, sem: 1, stufe: 2, gefaess: "Projekt", text: "Ticketpreise sammeln, Einflussfaktoren bestimmen und ein Prognosemodell bauen." },
+    { titel: "KI-Modelle verstehen", faecher: ["IN"], tubs: ["DIG", "WP"], jahr: 3, sem: 1, stufe: 3, gefaess: "Unterricht", text: "Ein kleines Modell trainieren und seine Fehler systematisch untersuchen." },
+    { titel: "Scientific abstracts", faecher: ["E"], tubs: ["WP"], jahr: 3, sem: 1, stufe: 2, gefaess: "Unterricht", text: "Englische Abstracts lesen und zur eigenen Maturaarbeit verfassen." },
+    { titel: "Bioplastik aus dem Labor", faecher: ["CH", "BG"], tubs: ["MK", "BNE", "ID"], jahr: 3, sem: 1, stufe: 2, gefaess: "Projekt", text: "Biokunststoffe herstellen, Eigenschaften testen und ein Produkt daraus formen." },
+    { titel: "Workshop Maturaarbeit", faecher: ["D", "BIO", "GS"], tubs: ["WP", "ÜFK"], jahr: 3, sem: 2, stufe: 2, gefaess: "Workshop", text: "Fragestellung, Methode und Zeitplan, im Vergleich von drei Fachtraditionen." },
+    { titel: "Gentechnik vor der Ethikkommission", faecher: ["BIO", "PHI"], tubs: ["ID", "PB"], jahr: 3, sem: 2, stufe: 3, gefaess: "Unterricht", text: "Planspiel mit Rollen aus Forschung, Politik und Betroffenengruppen." },
+    { titel: "Énergie et climat: débat", faecher: ["F"], tubs: ["BNE", "PB"], jahr: 3, sem: 2, stufe: 2, gefaess: "Unterricht", text: "Debatte über Energiepolitik in der Schweiz und in Frankreich." },
+    { titel: "Energiebilanz des Schulhauses", faecher: ["PH"], tubs: ["BNE", "WP"], jahr: 3, sem: 2, stufe: 2, gefaess: "Projekt", text: "Verbrauch messen, Einsparungen berechnen und der Schulleitung vorlegen." },
+    { titel: "Musik und Propaganda", faecher: ["MU", "GS"], tubs: ["PB", "ID"], jahr: 3, sem: 2, stufe: 2, gefaess: "Unterricht", text: "Hymnen und Kampflieder im historischen Kontext hören und einordnen." },
+    { titel: "Generative Bildwelten", faecher: ["BG"], tubs: ["DIG"], jahr: 3, sem: 2, stufe: 2, gefaess: "Unterricht", text: "Mit Bild-KI arbeiten, Urheberschaft und Stilkopie diskutieren." },
+
+    // GYM 4
+    { titel: "Robo-Advisor entwickeln", faecher: ["WR", "IN"], tubs: ["DIG", "ID"], jahr: 4, sem: 1, stufe: 3, gefaess: "Projekt", text: "Vom Risikoprofil zum Anlagevorschlag: eigene Regeln programmieren und kritisch prüfen." },
+    { titel: "Prototyp für die Maturaarbeit", faecher: ["PH", "BG"], tubs: ["MK", "WP"], jahr: 4, sem: 1, stufe: 3, gefaess: "Projekt", text: "Offener Makerspace mit Begleitung für Arbeiten mit einem gebauten Produkt." },
+    { titel: "Wissen und Gewissheit", faecher: ["PHI"], tubs: ["WP"], jahr: 4, sem: 1, stufe: 3, gefaess: "Unterricht", text: "Wissenschaftstheorie an Beispielen aus den eigenen Maturaarbeiten." },
+    { titel: "Literatur und Öffentlichkeit", faecher: ["D"], tubs: ["PB"], jahr: 4, sem: 1, stufe: 3, gefaess: "Unterricht", text: "Essays und Reden als politische Eingriffe lesen und selbst verfassen." },
+    { titel: "Klimamodelle rechnen", faecher: ["M", "GG"], tubs: ["BNE", "ID"], jahr: 4, sem: 1, stufe: 3, gefaess: "Unterricht", text: "Einfaches Energiebilanzmodell mit Differentialgleichungen aufstellen." },
+    { titel: "Global issues conference", faecher: ["E"], tubs: ["BNE", "ÜFK"], jahr: 4, sem: 1, stufe: 3, gefaess: "Thementag", text: "Simulierte Konferenz mit Positionspapieren und Verhandlungsrunden." },
+    { titel: "Selbstständig auf die Matura", faecher: ["M"], tubs: ["ÜFK"], jahr: 4, sem: 2, stufe: 3, gefaess: "Unterricht", text: "Eigene Lernplanung über grosse Stoffmengen, mit Coaching statt Lektion." },
+    { titel: "Podium vor der Abstimmung", faecher: ["GS", "WR"], tubs: ["PB", "ÜFK"], jahr: 4, sem: 2, stufe: 3, gefaess: "Thementag", text: "Die Klasse organisiert und moderiert ein öffentliches Podium." },
+    { titel: "Gesund durchs Studium", faecher: ["SP"], tubs: ["ÜFK"], jahr: 4, sem: 2, stufe: 3, gefaess: "Unterricht", text: "Bewegung, Schlaf und Stress: ein persönliches Konzept für die Zeit danach." }
+  ]
+};
+</script>
+<script>
+const {faecher:F,tubs:T,eintraege:E,beispieldaten}=window.TUB_DATEN;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const JAHRE=[1,2,3,4];
+const ANSICHT={zaun:"Fächer",zeit:"Schuljahre",liste:"Liste"};
+const fach=id=>F.find(f=>f.id===id), tub=id=>T.find(t=>t.id===id);
+// Interdisziplinarität ergibt sich von selbst, sobald zwei Fächer dabei sind
+E.forEach((e,i)=>{e.nr=i;e.tubs=e.tubs.filter(t=>t!=="ID");if(e.faecher.length>1)e.tubs.push("ID")});
+
+// Tippfehler in daten.js sichtbar machen
+E.forEach(e=>{
+  e.faecher.filter(x=>!fach(x)).forEach(x=>console.warn(`Unbekanntes Fach "${x}" in "${e.titel}"`));
+  e.tubs.filter(x=>!tub(x)).forEach(x=>console.warn(`Unbekannter TUB "${x}" in "${e.titel}"`));
+});
+
+// Zustand steht in der Adresse, damit man gefilterte Ansichten als Link teilen kann
+const st={ansicht:"zaun",fach:"",jahr:0,tub:""};
+let sel=null; // gewähltes Projekt: {e, reihe: Projekte der Kreuzung, von: Selektor der Herkunft}
+function lesen(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  st.ansicht=Object.hasOwn(ANSICHT,p.get("ansicht"))?p.get("ansicht"):"zaun";
+  st.fach=fach(p.get("fach"))?p.get("fach"):"";
+  st.tub=tub(p.get("tub"))?p.get("tub"):"";
+  st.jahr=JAHRE.includes(+p.get("jahr"))?+p.get("jahr"):0;
+}
+function setze(neu){
+  Object.assign(st,neu);
+  const p=new URLSearchParams();
+  if(st.ansicht!=="zaun")p.set("ansicht",st.ansicht);
+  for(const k of["fach","jahr","tub"])if(st[k])p.set(k,st[k]);
+  history.replaceState(null,"",p.size?"#"+p:location.pathname+location.search);
+  zeichnen();
+}
+const passt=e=>(!st.fach||e.faecher.includes(st.fach))&&(!st.tub||e.tubs.includes(st.tub))&&(!st.jahr||e.jahr===st.jahr);
+const an=(f,t)=>E.filter(e=>e.faecher.includes(f)&&e.tubs.includes(t)&&(!st.jahr||e.jahr===st.jahr));
+const zusatz=e=>[e.sem?e.sem+". Semester":"",e.gefaess].filter(Boolean).map(esc).join(", ");
+const kreuz=(r,c,f,t)=>{
+  const l=sel&&f?(sel.e.faecher.includes(f)?"dabei":"matt"):"", q=sel&&f&&!sel.e.tubs.includes(t)?"matt":"";
+  return (r+c)%2?`<span class="latte vorne ${l}"></span><span class="quer ${q}"></span>`:`<span class="latte ${l}"></span><span class="quer vorne ${q}"></span>`;
+};
+const rand=t=>`<button class="rand ${t.eigen?"eigen":""} ${sel&&st.ansicht==="zaun"?(sel.e.tubs.includes(t.id)?"":"matt"):st.tub&&st.tub!==t.id?"blass":""}" data-tub="${t.id}" aria-pressed="${st.tub===t.id}" aria-label="${esc(t.name)} filtern"><b><span class="lang">${esc(t.name)}</span><span class="kurz">${esc(t.id)}</span></b></button>`;
+
+function zaun(){
+  const gruppen=[]; // Fachbereiche in Reihenfolge der Fächerliste
+  F.forEach(f=>{const g=gruppen.at(-1);g&&g.n===f.bereich?g.z++:gruppen.push({n:f.bereich,z:1})});
+  let h=`<div class="hecke"><div class="zaun fach ${sel?"mitwahl":""}" style="--n:${F.length};grid-template-columns:var(--label) repeat(${F.length},var(--spalte))"><div class="ecke"></div>`;
+  h+=gruppen.map(g=>`<div class="bereich" style="grid-column:span ${g.z}">${esc(g.n)}</div>`).join("")+'<div class="ecke"></div>';
+  h+=F.map(f=>`<button class="kopf ${sel?(sel.e.faecher.includes(f.id)?"dabei":"matt"):st.fach&&st.fach!==f.id?"blass":""}" data-fach="${f.id}" aria-pressed="${st.fach===f.id}" aria-label="${esc(f.name)} filtern"><i>${esc(f.name)}</i></button>`).join("");
+  T.forEach((t,r)=>{
+    h+=rand(t);
+    F.forEach((f,c)=>{
+      const es=an(f.id,t.id), blass=!sel&&((st.fach&&st.fach!==f.id)||(st.tub&&st.tub!==t.id)), treffer=sel&&es.includes(sel.e);
+      const slots=(st.jahr?[st.jahr]:JAHRE).map(j=>{
+        const n=es.filter(e=>e.jahr===j).length;
+        return `<span class="s s${n?j:0} ${n>1?"mehr":""}">${n?j:""}</span>`}).join("");
+      h+=`<button class="k ${t.eigen?"eigen":""} ${blass?"blass":""} ${treffer?"treffer":""}" data-f="${f.id}" data-t="${t.id}" data-nr="${es.map(e=>e.nr).join(" ")}" tabindex="${r||c?-1:0}" aria-label="${esc(f.name)}, ${esc(t.name)}: ${es.length?es.map(e=>esc(e.titel)+" (GYM "+e.jahr+")").join(", "):"nichts eingetragen"}">${kreuz(r,c,f.id,t.id)}${treffer?"":`<span class="slots ${st.jahr?"einzeln":""}">${slots}</span>`}</button>`;
+    });
+  });
+  h+='<div class="ecke fuss"></div>'+F.map(f=>`<div class="k fuss ${!sel&&st.fach&&st.fach!==f.id?"blass":""}" style="min-height:24px"><span class="latte ${sel?(sel.e.faecher.includes(f.id)?"dabei":"matt"):""}"></span></div>`).join("");
+  return h+"</div></div>";
+}
+
+function zeit(){
+  const jahre=st.jahr?[st.jahr]:JAHRE, sp=jahre, zeilen=T.filter(t=>!st.tub||t.id===st.tub);
+  let h=`<div class="hecke"><div class="zaun zeit" style="min-width:calc(var(--label) + ${sp.length*178}px);grid-template-columns:var(--label) repeat(${sp.length},minmax(178px,1fr))"><div class="ecke"></div>`;
+  h+=sp.map(j=>`<div class="kopf"><i style="font-size:18px">GYM ${j}</i></div>`).join("");
+  zeilen.forEach((t,r)=>{
+    h+=rand(t);
+    sp.forEach((j,c)=>{
+      const es=E.filter(e=>passt(e)&&e.tubs.includes(t.id)&&e.jahr===j);
+      h+=`<div class="k ${t.eigen?"eigen":""}">${kreuz(r,c)}<div class="karten">${es.map(e=>`<button class="karte ${sel?.e===e?"gewaehlt":""}" data-nr="${e.nr}"><span>${esc(e.titel)}<em>${e.faecher.map(x=>esc(fach(x)?.name??x)).join(", ")}</em></span></button>`).join("")}</div></div>`;
+    });
+  });
+  h+='<div class="ecke fuss"></div>'+sp.map(()=>'<div class="k fuss" style="min-height:24px;padding:0"><span class="latte"></span></div>').join("");
+  return h+"</div></div>";
+}
+
+function liste(){
+  const es=E.filter(passt).sort((a,b)=>a.jahr-b.jahr||(a.sem||0)-(b.sem||0)||a.nr-b.nr);
+  if(!es.length)return'<div class="tabelle leer">Zu dieser Auswahl ist noch nichts eingetragen.</div>';
+  return`<div class="tabelle"><table><thead><tr><th>Wann</th><th>Was</th><th>Fächer</th><th>TUB</th><th>Gefäss</th></tr></thead><tbody>${es.map(e=>`<tr><td>GYM ${e.jahr}${e.sem?`<br>${e.sem}. Semester`:""}</td><td><strong>${esc(e.titel)}</strong><p>${esc(e.text||"")}</p></td><td>${e.faecher.map(x=>esc(fach(x)?.name??x)).join("<br>")}</td><td>${e.tubs.map(x=>esc(tub(x)?.name??x)).join("<br>")}</td><td>${esc(e.gefaess||"")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function zeichnen(){
+  zu();
+  if(sel&&(st.ansicht==="liste"||!passt(sel.e)))sel=null;
+  detail();
+  const alt=$(".hecke")?.scrollLeft||0;
+  $("#buehne").innerHTML={zaun,zeit,liste}[st.ansicht]();
+  if($(".hecke"))$(".hecke").scrollLeft=alt;
+  $(".zaun")?.toggleAttribute("inert",!!sel); // solange ein Projekt offen ist, reagiert der Zaun nicht
+  $("#f-ansicht").innerHTML=Object.entries(ANSICHT).map(([k,v])=>`<button data-v="${k}" aria-pressed="${st.ansicht===k}">${v}</button>`).join("");
+  $("#f-jahr").innerHTML=[0,...JAHRE].map(j=>`<button data-v="${j}" aria-pressed="${st.jahr===j}">${j?"GYM "+j:"Alle"}</button>`).join("");
+  $("#f-fach").value=st.fach;$("#f-tub").value=st.tub;
+  $("#reset").hidden=!(st.fach||st.jahr||st.tub);
+  $("#leg-mehr").hidden=$("#leg-leer").hidden=st.ansicht!=="zaun";
+  const fs=F.filter(f=>!st.fach||f.id===st.fach), ts=T.filter(t=>!st.tub||t.id===st.tub);
+  const belegt=fs.flatMap(f=>ts.map(t=>an(f.id,t.id).length)).filter(Boolean).length, n=E.filter(passt).length;
+  $("#stand").textContent=`${n} ${n===1?"Eintrag":"Einträge"}, ${belegt} von ${fs.length*ts.length} Kreuzungen belegt`;
+}
+
+const namen=e=>e.faecher.map(x=>esc(fach(x)?.name??x));
+function detail(){
+  const d=$("#detail");
+  d.hidden=!sel;$(".flaeche").classList.toggle("offen",!!sel);
+  if(!sel){d.innerHTML="";return}
+  const{e,reihe}=sel,i=reihe.indexOf(e);
+  d.innerHTML=`<button class="zu" aria-label="Projekt schliessen">×</button><h2 tabindex="-1">${esc(e.titel)}</h2><p class="wann"><span class="s s${e.jahr}">GYM ${e.jahr}</span>${zusatz(e)}</p>${e.text?`<p class="text">${esc(e.text)}</p>`:""}
+    <h3>${e.faecher.length>1?`${e.faecher.length} Fächer arbeiten zusammen`:"Fach"}</h3><div class="latten">${namen(e).map(n=>`<span>${n}</span>`).join("")}</div>
+    <h3>TUB</h3><div class="balken">${e.tubs.map(x=>`<span class="${tub(x)?.eigen?"eigen":""}">${esc(tub(x)?.name??x)}</span>`).join("")}</div>
+    ${reihe.length>1?`<div class="blaettern"><button data-schritt="-1">Zurück</button><span>${i+1} von ${reihe.length} an dieser Kreuzung</span><button data-schritt="1">Weiter</button></div>`:""}`;
+  d.scrollTop=0;
+}
+function oeffne(e,reihe,von){
+  sel={e,reihe,von};zeichnen();
+  const z=$(von),h=$(".hecke");
+  if(z&&h){ // Kreuzung im sichtbaren Teil halten
+    const a=z.getBoundingClientRect(),b=h.getBoundingClientRect();
+    if(a.right>b.right||a.left<b.left+70)h.scrollLeft+=a.left-b.left-b.width/2;
+    if(innerWidth<=1100)scrollBy(0,a.top-innerHeight*.2);
+  }
+  $("#detail h2").focus({preventScroll:true});
+}
+function schliesse(){const v=sel?.von;sel=null;zeichnen();$(v)?.focus({preventScroll:true})}
+
+// Schritt 1: Überfahren oder Anklicken einer Kreuzung zeigt die Projekte zur Auswahl
+const pop=$("#pop"); let fest=null;
+const herkunft=el=>el.dataset.f?`button.k[data-f="${el.dataset.f}"][data-t="${el.dataset.t}"]`:`.karte[data-nr="${el.dataset.nr}"]`;
+const projekte=el=>el.dataset.nr?el.dataset.nr.split(" ").map(n=>E[n]):[];
+function zu(fokus){pop.hidden=true;verbinde();document.querySelectorAll(".an").forEach(x=>x.classList.remove("an"));if(fokus&&fest)fest.focus();fest=null}
+function verbinde(nr){
+  document.querySelectorAll(".verbunden").forEach(x=>x.classList.remove("verbunden"));
+  if(nr!=null)document.querySelectorAll("[data-nr]").forEach(x=>x.dataset.nr.split(" ").includes(String(nr))&&x.classList.add("verbunden"));
+}
+function zeige(el,ganz){
+  if(ganz)zu();
+  const es=projekte(el),tag=ganz?"button":"div";
+  pop.className=ganz?"":"vorschau";
+  pop.innerHTML=`<h2>${esc(fach(el.dataset.f).name)} × ${esc(tub(el.dataset.t).name)}</h2>`+
+    (es.length?es.map(e=>`<${tag} class="wahl" data-e="${e.nr}"><span class="s s${e.jahr}">${e.jahr}</span><span>${esc(e.titel)}<em>${namen(e).join(" + ")}</em></span></${tag}>`).join(""):"<p>Hier ist noch nichts eingetragen.</p>");
+  pop.hidden=false;
+  const r=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,vw=document.documentElement.clientWidth;
+  let x=r.right+8; if(x+w>vw-8)x=r.left-w-8; if(x<8)x=Math.max(8,Math.min(vw-w-8,r.left));
+  const y=x<r.right&&x+w>r.left?(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6)):Math.max(8,Math.min(r.top,innerHeight-h-8));
+  pop.style.left=x+scrollX+"px";pop.style.top=y+scrollY+"px";
+  if(ganz){fest=el;el.classList.add("an");pop.querySelector(".wahl")?.focus({preventScroll:true})}
+}
+const ziel=e=>e.target.closest("button.k,.karte"), buehne=$("#buehne");
+buehne.addEventListener("mouseover",e=>{const z=e.target.closest("button.k");if(z&&!fest)zeige(z,false)});
+buehne.addEventListener("mouseout",e=>{const z=e.target.closest("button.k");if(z&&!fest&&!z.contains(e.relatedTarget))pop.hidden=true});
+buehne.addEventListener("click",e=>{
+  if(sel){if(e.target.closest(".hecke"))schliesse();return} // Klick in den gesperrten Zaun schliesst das Projekt
+  const z=ziel(e),f=e.target.closest("[data-fach]"),t=e.target.closest("[data-tub]");
+  if(z){
+    const es=projekte(z);
+    if(fest===z)return zu();
+    return es.length===1?oeffne(es[0],es,herkunft(z)):zeige(z,true); // ein Projekt öffnet direkt
+  }
+  if(f){const v=f.dataset.fach;setze({fach:st.fach===v?"":v});$(`[data-fach="${v}"]`).focus()}
+  if(t){const v=t.dataset.tub;setze({tub:st.tub===v?"":v});$(`[data-tub="${v}"]`).focus()}
+});
+for(const ev of["mouseover","focusin"])pop.addEventListener(ev,e=>{const a=e.target.closest(".wahl");if(a&&fest)verbinde(a.dataset.e)});
+pop.addEventListener("click",e=>{const a=e.target.closest(".wahl");if(a&&fest)oeffne(E[a.dataset.e],projekte(fest),herkunft(fest))});
+// Schritt 2: Projekt neben dem Zaun
+$("#detail").addEventListener("click",e=>{
+  if(e.target.closest(".zu"))return schliesse();
+  const b=e.target.closest("[data-schritt]");if(!b)return;
+  const{e:alt,reihe,von}=sel,n=reihe.length;
+  sel={e:reihe[(reihe.indexOf(alt)+ +b.dataset.schritt+n)%n],reihe,von};zeichnen();
+  $(`[data-schritt="${b.dataset.schritt}"]`).focus({preventScroll:true});
+});
+document.addEventListener("pointerdown",e=>{if(fest&&!pop.contains(e.target)&&!ziel(e))zu()});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(fest)return zu(true);if(sel)return schliesse()}
+  const z=e.target.closest?.("button.k"),d={ArrowRight:1,ArrowLeft:-1,ArrowDown:F.length,ArrowUp:-F.length}[e.key];
+  if(!z||!d)return;
+  const alle=[...document.querySelectorAll("button.k")],n=alle[alle.indexOf(z)+d];
+  if(n){e.preventDefault();z.tabIndex=-1;n.tabIndex=0;n.focus()}
+});
+
+$("#f-fach").innerHTML='<option value="">Alle Fächer</option>'+F.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("");
+$("#f-tub").innerHTML='<option value="">Alle TUB</option>'+T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+$("#f-fach").onchange=e=>setze({fach:e.target.value});
+$("#f-tub").onchange=e=>setze({tub:e.target.value});
+for(const[id,k]of[["#f-ansicht","ansicht"],["#f-jahr","jahr"]])$(id).onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  setze({[k]:k==="jahr"?+b.dataset.v:b.dataset.v});$(`${id} [data-v="${b.dataset.v}"]`).focus();
+};
+$("#reset").onclick=()=>{setze({fach:"",jahr:0,tub:""});$("#f-fach").focus()};
+$("#hinweis").hidden=!beispieldaten;
+addEventListener("hashchange",()=>{lesen();zeichnen()});
+lesen();zeichnen();
+</script>
+</body>
+</html>

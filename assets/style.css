@@ -1,5 +1,5 @@
 :root {
-  --braun: #54423b;
+  --braun: #1f4a48; /* Petrol, dunkle Stufe des Türkis (vorher Braun #54423b der Website) */
   --rost: #a24f24;
   --tuerkis: #5caaa7;
   --tuerkis-dunkel: #2e7c79;
@@ -66,7 +66,7 @@ main { padding: 24px; max-width: 1500px; margin: 0 auto; }
 }
 .btn:hover { background: var(--grau); }
 .btn.primary { background: var(--braun); color: #fff; border-color: var(--braun); }
-.btn.primary:hover { background: #3f312c; }
+.btn.primary:hover { background: #163836; }
 .switch { display: inline-flex; align-items: center; gap: 8px; color: var(--schwarz); cursor: pointer; user-select: none; }
 .switch input { position: absolute; opacity: 0; }
 .switch .track { width: 40px; height: 22px; background: #b5b5b5; position: relative; transition: background .15s; }

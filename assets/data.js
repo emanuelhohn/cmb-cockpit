@@ -1,8 +1,8 @@
 /* ENTWURF – alle Termine, Links und Kontakte sind erfundene Beispieldaten.
    Hier wird später gepflegt bzw. die echte Datenquelle angeschlossen. */
 window.COCKPIT = {
-  // Externe Plattformen – echte Adressen hier eintragen
-  schulnetzUrl: "#schulnetz",
+  // Externe Plattformen
+  schulnetzUrl: "https://www.schul-netz.com/muristalden/",
 
   // Spuren der Startseite. Eine weitere Spur = eine weitere Zeile hier.
   lanes: [
@@ -156,7 +156,9 @@ window.COCKPIT = {
         { id: "maturaarbeiten", title: "Maturaarbeiten", intro: "Leitfaden, Termine und Formulare für die Betreuung von Maturaarbeiten.", match: "Maturaarbeit",
           links: ["Leitfaden", "Terminplan", "Bewertungsraster", "Betreuungsvereinbarung"] },
         { id: "sonderwochen", title: "Sonderwochen", intro: "Programme und Organisation der Sonderwochen.", match: "Sonderwoche|Studienwoche",
-          links: ["Wochenprogramme", "Anmeldung Angebote", "Budget und Spesen", "Notfallblatt"] }
+          links: ["Wochenprogramme", "Anmeldung Angebote", "Budget und Spesen", "Notfallblatt"] },
+        // TUB hat eine eigene Seite (Geflecht aus dem Projekt «TUB Dashboard»)
+        { id: "tub", title: "TUB", href: "tub.html" }
       ],
       linkGroups: [
         { title: "Ablage SharePoint", links: ["Jahresplanung", "Konferenzprotokolle", "Maturaarbeit: Leitfaden und Formulare", "Prüfungspläne", "Reglemente"] },
