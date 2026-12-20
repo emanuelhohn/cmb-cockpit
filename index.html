@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cockpit – Campus Muristalden (Entwurf)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=13">
+</head>
+<body data-page="start">
+  <main>
+    <div class="toolbar">
+      <h1>Was läuft wo?</h1>
+      <span class="now-label" data-now-label></span>
+      <div class="seg" role="group" aria-label="Ansicht">
+        <button type="button" data-view="compact">Kompakt</button>
+        <button type="button" data-view="large">Gross</button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" data-sync checked>
+        <span class="track"></span>
+        Zeitstrahlen gemeinsam bewegen
+      </label>
+      <button class="btn primary" type="button" data-today>Diese Woche</button>
+    </div>
+
+    <div data-timeline></div>
+
+    <h2 class="section-title">Infoboxen</h2>
+    <div class="boxes">
+      <div class="box beige">
+        <h3>Mensa-Menü KW <span data-kw></span></h3>
+        <p>Das Menü wird jede Woche als PDF hochgeladen.</p>
+        <ul>
+          <li><a href="#">Menüplan dieser Woche (PDF)</a></li>
+          <li><a href="#">Menüplan nächste Woche (PDF)</a></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Wichtige Orte</h3>
+        <ul>
+          <li><a href="#">SharePoint Campus</a></li>
+          <li><a href="#">Teams Gesamtkollegium</a></li>
+          <li><a href="#">Jahresplanung 2026/27</a></li>
+          <li><a href="#">Formulare und Vorlagen</a></li>
+          <li><a href="#">ICT-Support</a></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Mitteilungen</h3>
+        <ul>
+          <li>Winterferien: Das Sekretariat ist ab 4. Januar wieder besetzt.</li>
+          <li>Neue Kopierkarten liegen im Sekretariat bereit.</li>
+          <li>Parkplätze Innenhof: am 11. Januar wegen Anlieferung gesperrt.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <script src="assets/data.js?v=13"></script>
+  <script src="assets/app.js?v=13"></script>
+</body>
+</html>

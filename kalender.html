@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Detailkalender – Cockpit (Entwurf)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=13">
+</head>
+<body data-page="kalender">
+  <main>
+    <div class="toolbar">
+      <h1 data-kal-title>Detailkalender</h1>
+      <span class="now-label" data-now-label></span>
+      <div class="seg" role="group" aria-label="Gliederung">
+        <button type="button" data-mode="zusammen">Alle zusammen</button>
+        <button type="button" data-mode="stufen">Nach Stufen</button>
+      </div>
+      <div class="seg" role="group" aria-label="Ansicht">
+        <button type="button" data-view="compact">Kompakt</button>
+        <button type="button" data-view="large">Gross</button>
+      </div>
+      <label class="switch">
+        <input type="checkbox" data-sync checked>
+        <span class="track"></span>
+        Gemeinsam bewegen
+      </label>
+      <button class="btn primary" type="button" data-today>Diese Woche</button>
+    </div>
+    <div data-timeline></div>
+  </main>
+  <script src="assets/data.js?v=13"></script>
+  <script src="assets/app.js?v=13"></script>
+</body>
+</html>

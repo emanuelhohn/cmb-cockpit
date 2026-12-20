@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Termine pflegen – Cockpit (Entwurf)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=13">
+</head>
+<body data-page="pflege">
+  <main>
+    <div class="page-head">
+      <h1>Termine pflegen</h1>
+      <p>So könnte die Eingabemaske aussehen. Ein erfasster Termin erscheint sofort im Zeitstrahl der gewählten Abteilung.</p>
+    </div>
+
+    <p class="note">Im Entwurf werden Termine nur in diesem Browser gespeichert. Andere Personen sehen sie nicht.</p>
+
+    <form class="form" id="termin-form">
+      <label>Abteilung
+        <select name="lane" required>
+          <option value="vs">VS – Volksschule</option>
+          <option value="gym">GYM – Gymnasium</option>
+        </select>
+      </label>
+      <label>Stufe
+        <select name="sub"></select>
+      </label>
+      <label>Datum
+        <input type="date" name="date" required>
+      </label>
+      <label>Bis (bei mehrtägigen Terminen)
+        <input type="date" name="end">
+      </label>
+      <label class="wide">Titel
+        <input type="text" name="title" required maxlength="80" placeholder="z.B. Kollegiumskonferenz">
+      </label>
+      <label>Zeit
+        <input type="text" name="time" maxlength="20" placeholder="z.B. 16:30">
+      </label>
+      <label>Ort
+        <input type="text" name="place" maxlength="40" placeholder="z.B. Aula">
+      </label>
+      <label>Dokument: Bezeichnung
+        <input type="text" name="linkLabel" maxlength="30" placeholder="z.B. Traktanden">
+      </label>
+      <label>Dokument: Link (SharePoint/Teams)
+        <input type="url" name="linkUrl" placeholder="https://…">
+      </label>
+      <label class="wide check">
+        <input type="checkbox" name="important" value="1">
+        Wichtiges Ereignis (wird im Zeitstrahl farblich hervorgehoben)
+      </label>
+      <div class="actions">
+        <button class="btn primary" type="submit">Termin speichern</button>
+        <span id="termin-msg" role="status"></span>
+      </div>
+    </form>
+
+    <h2 class="section-title">Eigene Termine</h2>
+    <table class="list">
+      <thead><tr><th>Datum</th><th>Abteilung</th><th>Termin</th><th></th></tr></thead>
+      <tbody id="termin-liste"></tbody>
+    </table>
+  </main>
+  <script src="assets/data.js?v=13"></script>
+  <script src="assets/app.js?v=13"></script>
+</body>
+</html>
